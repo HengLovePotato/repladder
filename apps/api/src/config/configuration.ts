@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 export interface AppConfig {
   nodeEnv: string;
   port: number;
@@ -48,4 +51,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       .filter(Boolean),
     authRateLimit,
   };
+}
+
+/**
+ * Loads `.env` from the working directory for local development. Variables that
+ * are already set (Docker, CI, the shell) always win over the file.
+ */
+export function loadDotEnv(path = resolve(process.cwd(), '.env')): void {
+  if (existsSync(path)) process.loadEnvFile(path);
 }
