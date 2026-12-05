@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+package-lock.json
+docs/diagrams/*.svg
+docs/openapi.yaml
+apps/api/prisma/migrations
+CHANGELOG.md
