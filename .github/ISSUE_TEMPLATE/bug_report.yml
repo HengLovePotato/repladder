@@ -1,0 +1,36 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Sign in as alex@repladder.dev
+        2. Start the Push routine
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: v0.1.0
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Web app, API, Database / migrations, Docker / deployment, Docs]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      render: shell
