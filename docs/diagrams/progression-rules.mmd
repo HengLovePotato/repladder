@@ -1,0 +1,20 @@
+flowchart TD
+    start(["Next session for one routine slot"]) --> hist{"Any completed<br/>session of this exercise?"}
+    hist -- no --> first["<b>FIRST_SESSION</b><br/>start weight × rep_min"]
+    hist -- yes --> work["Working weight = heaviest weight last time<br/>working sets = sets at that weight"]
+    work --> top{"≥ target sets and<br/>every set ≥ rep_max?"}
+    top -- yes --> inc["<b>INCREASE</b><br/>weight + increment, reps = rep_min"]
+    top -- no --> miss{"Missed? (too few sets<br/>or any set &lt; rep_min)"}
+    miss -- no --> reps["<b>ADD_REPS</b><br/>same weight,<br/>reps = min(rep_max, weakest set + 1)"]
+    miss -- yes --> twice{"Session before also missed<br/>at the same weight?"}
+    twice -- yes --> deload["<b>DELOAD</b><br/>floor(weight × 0.9) to the increment,<br/>reps = rep_min"]
+    twice -- no --> hold["<b>HOLD</b><br/>repeat weight, reps = rep_min"]
+
+    classDef good fill:#dcfce7,stroke:#15803d,color:#14532d
+    classDef info fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e
+    classDef warn fill:#fef3c7,stroke:#b45309,color:#78350f
+    classDef bad fill:#ffe4e6,stroke:#be123c,color:#881337
+    class inc good
+    class reps,first info
+    class hold warn
+    class deload bad

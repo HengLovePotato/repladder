@@ -1,0 +1,64 @@
+flowchart TB
+    spa["Web App<br/>[Container]"]
+
+    subgraph apiBoundary["API [Container: NestJS]"]
+        direction TB
+        pipeline["<b>HTTP pipeline</b><br/>helmet, CORS, ValidationPipe,<br/>AllExceptionsFilter"]
+        guard["<b>JwtAuthGuard</b><br/>global; @Public() opt-out"]
+        throttle["<b>ThrottlerGuard</b><br/>auth routes only"]
+
+        subgraph controllers["Controllers"]
+            authC["AuthController"]
+            meC["MeController"]
+            exC["ExercisesController"]
+            rtC["RoutinesController"]
+            woC["WorkoutsController"]
+            recC["RecordsController"]
+            stC["StatsController"]
+        end
+
+        subgraph services["Services"]
+            authS["AuthService<br/>bcrypt, JWT"]
+            exS["ExercisesService"]
+            rtS["RoutinesService"]
+            woS["WorkoutsService<br/>lifecycle, transactions"]
+            progS["ProgressionService"]
+            recS["RecordsService"]
+            stS["StatsService"]
+        end
+
+        subgraph logic["Pure domain logic (unit-tested)"]
+            progL["progression.logic<br/>double progression"]
+            recL["records.logic<br/>Epley e1RM, PR detection"]
+            streakL["streak.logic<br/>time-zone weeks"]
+            stateL["workout-state<br/>state machine"]
+        end
+
+        orm["TypeORM entities<br/>+ repositories"]
+    end
+
+    db[("PostgreSQL")]
+
+    spa --> pipeline --> guard --> controllers
+    authC --> throttle
+    authC --> authS
+    meC --> authS
+    exC --> exS
+    rtC --> rtS
+    woC --> woS
+    recC --> recS
+    stC --> stS
+    rtS --> progS
+    woS --> progS
+    woS --> recS
+    woS --> stateL
+    progS --> progL
+    recS --> recL
+    exS --> recL
+    stS --> streakL
+    services --> orm --> db
+
+    classDef box fill:#ffedd5,stroke:#ea580c,color:#1c1917
+    classDef pure fill:#dcfce7,stroke:#15803d,color:#14532d
+    class pipeline,guard,throttle,authC,meC,exC,rtC,woC,recC,stC,authS,exS,rtS,woS,progS,recS,stS,orm box
+    class progL,recL,streakL,stateL pure

@@ -1,0 +1,25 @@
+stateDiagram-v2
+    direction LR
+    [*] --> IN_PROGRESS: POST /workouts<br/>(from routine or freestyle)
+
+    state IN_PROGRESS {
+        direction LR
+        [*] --> Logging
+        Logging --> Logging: edit / tick / add / remove sets and exercises
+    }
+
+    IN_PROGRESS --> COMPLETED: POST /complete<br/>[at least one completed set]<br/>/ drop unticked sets, record PRs
+    IN_PROGRESS --> DISCARDED: POST /discard
+    COMPLETED --> [*]: DELETE (removes its PRs)
+    DISCARDED --> [*]: DELETE
+
+    note right of IN_PROGRESS
+        At most one per user
+        (partial unique index).
+        finished_at IS NULL.
+    end note
+    note right of COMPLETED
+        Read-only. Counts toward
+        history, progression,
+        PRs and streaks.
+    end note

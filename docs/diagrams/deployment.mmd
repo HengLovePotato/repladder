@@ -1,0 +1,29 @@
+flowchart LR
+    browser["Browser<br/>(desktop or phone)"]
+
+    subgraph host["Docker host (docker compose, project 'repladder')"]
+        direction LR
+        subgraph webc["web — nginx:1.27-alpine"]
+            nginx["nginx :80<br/>static bundle + /api proxy<br/>healthcheck /healthz"]
+        end
+        subgraph apic["api — node:22-alpine (user node)"]
+            entry["entrypoint:<br/>migration:run → (SEED_DEMO) seed → node dist/main.js"]
+            nest["NestJS :3000<br/>healthcheck /api/health"]
+            entry --> nest
+        end
+        subgraph dbc["db — postgres:16-alpine"]
+            pg[("PostgreSQL :5432<br/>pg_isready healthcheck")]
+        end
+        vol[("volume: db-data")]
+    end
+
+    browser -- "http://localhost:8080" --> nginx
+    nginx -- "http://api:3000" --> nest
+    nest -- "postgres://db:5432" --> pg
+    pg --- vol
+    browser -. "optional direct API :3000" .-> nest
+
+    classDef c fill:#ffedd5,stroke:#ea580c,color:#1c1917
+    classDef s fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e
+    class nginx,entry,nest c
+    class pg,vol s

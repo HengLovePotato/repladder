@@ -1,0 +1,14 @@
+flowchart LR
+    lifter["Lifter<br/>(external entity)"]
+    operator["Operator<br/>(external entity)"]
+    system(("0<br/>RepLadder"))
+
+    lifter -- "credentials, routines,<br/>logged sets, settings" --> system
+    system -- "access token, next-session plan,<br/>workout summaries, PRs, stats" --> lifter
+    operator -- "configuration (env vars),<br/>migrations, demo seed" --> system
+    system -- "health status, logs" --> operator
+
+    classDef ext fill:#f5f5f4,stroke:#57534e,color:#1c1917
+    classDef proc fill:#ffedd5,stroke:#ea580c,color:#1c1917
+    class lifter,operator ext
+    class system proc

@@ -1,0 +1,98 @@
+erDiagram
+    users ||--o{ exercises : "owns (custom)"
+    users ||--o{ routines : owns
+    users ||--o{ workouts : logs
+    users ||--o{ personal_records : earns
+    routines ||--|{ routine_exercises : contains
+    exercises ||--o{ routine_exercises : "used in"
+    routines |o--o{ workouts : "template for"
+    workouts ||--o{ workout_exercises : contains
+    exercises ||--o{ workout_exercises : "performed as"
+    workout_exercises ||--o{ workout_sets : has
+    workouts ||--o{ personal_records : "set in"
+    exercises ||--o{ personal_records : "for"
+
+    users {
+        uuid id PK
+        varchar email UK "lower-cased"
+        varchar password_hash "bcrypt"
+        varchar display_name
+        smallint weekly_goal "1-14"
+        varchar timezone "IANA"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    exercises {
+        uuid id PK
+        varchar name "unique per owner, case-insensitive"
+        muscle_group muscle_group
+        equipment equipment
+        uuid owner_id FK "NULL = built-in"
+        timestamptz created_at
+    }
+    routines {
+        uuid id PK
+        uuid owner_id FK
+        varchar name "unique per owner, case-insensitive"
+        text notes
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    routine_exercises {
+        uuid id PK
+        uuid routine_id FK
+        uuid exercise_id FK
+        smallint position "unique per routine"
+        smallint target_sets "1-10"
+        smallint rep_min
+        smallint rep_max "rep_min <= rep_max <= 50"
+        numeric increment_kg "0-50"
+        numeric start_weight_kg
+        smallint rest_seconds "0-900"
+    }
+    workouts {
+        uuid id PK
+        uuid owner_id FK
+        uuid routine_id FK "SET NULL on delete"
+        varchar name
+        workout_status status "one IN_PROGRESS per user"
+        timestamptz started_at
+        timestamptz finished_at "NULL iff IN_PROGRESS"
+        text notes
+    }
+    workout_exercises {
+        uuid id PK
+        uuid workout_id FK
+        uuid exercise_id FK
+        smallint position
+        smallint rep_min "snapshot"
+        smallint rep_max "snapshot"
+        numeric increment_kg "snapshot"
+        smallint rest_seconds
+        suggestion_reason suggestion_reason
+        varchar suggestion_note
+    }
+    workout_sets {
+        uuid id PK
+        uuid workout_exercise_id FK
+        smallint set_number "unique per exercise"
+        smallint target_reps
+        numeric target_weight_kg
+        numeric weight_kg "0-1000"
+        smallint reps "0-100"
+        numeric rpe "1-10"
+        boolean completed "needs weight and reps"
+        timestamptz completed_at
+    }
+    personal_records {
+        uuid id PK
+        uuid owner_id FK
+        uuid exercise_id FK
+        uuid workout_id FK
+        record_type type
+        numeric value
+        numeric previous_value
+        numeric weight_kg
+        smallint reps
+        timestamptz achieved_at
+    }

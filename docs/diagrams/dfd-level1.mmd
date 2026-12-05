@@ -1,0 +1,45 @@
+flowchart LR
+    lifter["Lifter<br/>(external entity)"]
+
+    p1(("1<br/>Authenticate"))
+    p2(("2<br/>Manage routines<br/>& exercises"))
+    p3(("3<br/>Plan next session<br/>(double progression)"))
+    p4(("4<br/>Log workout"))
+    p5(("5<br/>Detect personal<br/>records"))
+    p6(("6<br/>Compute stats<br/>& streaks"))
+
+    d1[("D1 users")]
+    d2[("D2 exercises")]
+    d3[("D3 routines +<br/>routine_exercises")]
+    d4[("D4 workouts +<br/>workout_exercises + sets")]
+    d5[("D5 personal_records")]
+
+    lifter <-- "credentials / JWT" --> p1
+    p1 <-- "user, bcrypt hash" --> d1
+
+    lifter -- "routine definition" --> p2
+    p2 <--> d2
+    p2 <--> d3
+
+    lifter -- "start routine" --> p3
+    d3 -- "rep range, increment" --> p3
+    d4 -- "last 2 completed sessions" --> p3
+    p3 -- "pre-filled sets + reason" --> p4
+
+    lifter -- "weight, reps, RPE, tick" --> p4
+    p4 <-- "sets" --> d4
+    p4 -- "completed workout" --> p5
+    d4 -- "previous bests" --> p5
+    p5 -- "new records" --> d5
+    p5 -- "PRs in summary" --> lifter
+
+    d1 -- "weekly goal, time zone" --> p6
+    d4 -- "completed sets" --> p6
+    p6 -- "streak, weekly volume" --> lifter
+
+    classDef ext fill:#f5f5f4,stroke:#57534e,color:#1c1917
+    classDef proc fill:#ffedd5,stroke:#ea580c,color:#1c1917
+    classDef store fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e
+    class lifter ext
+    class p1,p2,p3,p4,p5,p6 proc
+    class d1,d2,d3,d4,d5 store

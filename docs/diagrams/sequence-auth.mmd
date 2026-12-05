@@ -1,0 +1,34 @@
+sequenceDiagram
+    autonumber
+    actor L as Lifter
+    participant W as Web App
+    participant A as API (AuthController)
+    participant S as AuthService
+    participant DB as PostgreSQL
+
+    L->>W: Enter email + password
+    W->>W: Client-side checks (email shape, length)
+    W->>A: POST /api/auth/login {email, password}
+    A->>A: ThrottlerGuard (AUTH_RATE_LIMIT per minute)
+    A->>A: ValidationPipe (whitelist DTO)
+    A->>S: login(dto)
+    S->>DB: SELECT user + password_hash WHERE email = lower(email)
+    DB-->>S: user or nothing
+    S->>S: bcrypt.compare (dummy hash if no user)
+    alt valid
+        S->>S: sign JWT {sub, email} (JWT_EXPIRES_IN)
+        S-->>A: {accessToken, user}
+        A-->>W: 200 OK
+        W->>W: store token, cache user, GuestRoute redirects to "/"
+    else invalid
+        A-->>W: 401 "Invalid email or password"
+        W-->>L: Show error
+    end
+
+    Note over W,A: Every later request
+    W->>A: GET /api/... Authorization: Bearer JWT
+    A->>A: JwtAuthGuard verifies signature + expiry
+    alt token expired
+        A-->>W: 401
+        W->>W: clear token, back to /login
+    end

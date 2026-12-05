@@ -1,0 +1,40 @@
+sequenceDiagram
+    autonumber
+    actor L as Lifter
+    participant W as Web App
+    participant WS as WorkoutsService
+    participant PS as ProgressionService
+    participant RS as RecordsService
+    participant DB as PostgreSQL
+
+    L->>W: Start "Push"
+    W->>WS: POST /api/workouts {routineId}
+    WS->>DB: any IN_PROGRESS workout? (also a partial unique index)
+    WS->>DB: BEGIN, load routine slots
+    WS->>PS: suggestMany(slots)
+    PS->>DB: last 2 completed sessions per exercise (window function)
+    PS->>PS: suggestNext(rule, history) picks INCREASE, ADD_REPS, HOLD or DELOAD
+    PS-->>WS: weight, reps, reason, note per slot
+    WS->>DB: INSERT workout, workout_exercises (rule snapshot), pre-filled sets, COMMIT
+    WS-->>W: 201 workout
+
+    loop each set
+        L->>W: Edit weight/reps, tap ✓
+        W->>W: show tick immediately, start rest timer
+        W->>WS: PATCH /api/workouts/:id/sets/:setId (queued per workout)
+        WS->>WS: assertEditable(status)
+        WS->>DB: UPDATE workout_sets
+        WS-->>W: 200 full workout
+    end
+
+    L->>W: Finish workout
+    W->>WS: POST /api/workouts/:id/complete
+    WS->>DB: BEGIN, SELECT … FOR UPDATE
+    WS->>WS: assertTransition(IN_PROGRESS → COMPLETED), ≥1 completed set
+    WS->>DB: delete unticked sets and empty exercises, set COMPLETED + finished_at
+    WS->>RS: recordWorkout(sets by exercise)
+    RS->>DB: previous bests (max weight, e1RM, session volume)
+    RS->>RS: detectRecords(sets, bests)
+    RS->>DB: INSERT personal_records, COMMIT
+    WS-->>W: 200 workout + new records
+    W-->>L: Summary with PRs, stats and plans refreshed

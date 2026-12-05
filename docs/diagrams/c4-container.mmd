@@ -1,0 +1,25 @@
+flowchart TB
+    lifter["<b>Lifter</b><br/>[Person]"]
+
+    subgraph boundary["RepLadder [Software System]"]
+        direction TB
+        spa["<b>Web App</b><br/>[Container: React 19, Vite, TanStack Query]<br/>Screens for planning, logging and progress;<br/>runs in the browser"]
+        nginx["<b>Web Server</b><br/>[Container: nginx]<br/>Serves the static bundle and<br/>proxies /api to the API"]
+        api["<b>API</b><br/>[Container: NestJS 11, TypeORM]<br/>REST + OpenAPI; auth, validation,<br/>progression, records, stats"]
+        db[("<b>Database</b><br/>[Container: PostgreSQL 16]<br/>Users, routines, workouts, sets, PRs;<br/>constraints enforce invariants")]
+    end
+
+    lifter -- "Uses [HTTPS]" --> spa
+    lifter -- "Loads app [HTTPS]" --> nginx
+    nginx -- "Delivers bundle" --> spa
+    spa -- "JSON over /api, Bearer JWT" --> nginx
+    nginx -- "Proxies [HTTP]" --> api
+    api -- "Reads/writes [SQL, TCP 5432]" --> db
+
+    classDef person fill:#1c1917,stroke:#1c1917,color:#fafaf9
+    classDef container fill:#ea580c,stroke:#c2410c,color:#ffffff
+    classDef store fill:#0369a1,stroke:#075985,color:#ffffff
+    class lifter person
+    class spa,nginx,api container
+    class db store
+    style boundary fill:#fafaf9,stroke:#78716c,stroke-dasharray:5 5

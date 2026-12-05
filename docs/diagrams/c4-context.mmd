@@ -1,0 +1,16 @@
+flowchart TB
+    lifter["<b>Lifter</b><br/>[Person]<br/>Trains 2–6 times a week and<br/>wants to know what to lift next"]
+    operator["<b>Operator</b><br/>[Person]<br/>Self-hosts the app with<br/>Docker Compose"]
+    repladder["<b>RepLadder</b><br/>[Software System]<br/>Plans each session with double progression,<br/>logs sets, detects PRs, tracks streaks"]
+    gha["<b>GitHub Actions</b><br/>[External System]<br/>Lint, test, build and<br/>image checks on every push"]
+
+    lifter -- "Plans and logs workouts<br/>[HTTPS, browser]" --> repladder
+    operator -- "Deploys, configures, migrates<br/>[docker compose, env vars]" --> repladder
+    gha -. "Verifies every change<br/>[CI]" .-> repladder
+
+    classDef person fill:#1c1917,stroke:#1c1917,color:#fafaf9
+    classDef system fill:#ea580c,stroke:#c2410c,color:#ffffff
+    classDef external fill:#a8a29e,stroke:#78716c,color:#1c1917
+    class lifter,operator person
+    class repladder system
+    class gha external
