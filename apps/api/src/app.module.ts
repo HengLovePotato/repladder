@@ -8,6 +8,7 @@ import { ExercisesModule } from './modules/exercises/exercises.module';
 import { RoutinesModule } from './modules/routines/routines.module';
 import { RecordsModule } from './modules/records/records.module';
 import { WorkoutsModule } from './modules/workouts/workouts.module';
+import { StatsModule } from './modules/stats/stats.module';
 import { HealthController } from './modules/health/health.controller';
 import { UsersModule } from './modules/users/users.module';
 
@@ -24,6 +25,7 @@ import { UsersModule } from './modules/users/users.module';
     RoutinesModule,
     RecordsModule,
     WorkoutsModule,
+    StatsModule,
   ],
   controllers: [HealthController],
 })
