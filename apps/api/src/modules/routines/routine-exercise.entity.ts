@@ -1,4 +1,12 @@
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Check,
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { numericTransformer } from '../../common/utils/numeric.transformer';
 import { Exercise } from '../exercises/exercise.entity';
 import { Routine } from './routine.entity';
@@ -10,7 +18,10 @@ import { Routine } from './routine.entity';
 @Entity('routine_exercises')
 @Index('IDX_routine_exercises_position', ['routineId', 'position'], { unique: true })
 @Check('CHK_routine_exercises_sets', '"target_sets" BETWEEN 1 AND 10')
-@Check('CHK_routine_exercises_reps', '"rep_min" >= 1 AND "rep_max" >= "rep_min" AND "rep_max" <= 50')
+@Check(
+  'CHK_routine_exercises_reps',
+  '"rep_min" >= 1 AND "rep_max" >= "rep_min" AND "rep_max" <= 50',
+)
 @Check('CHK_routine_exercises_increment', '"increment_kg" > 0 AND "increment_kg" <= 50')
 @Check('CHK_routine_exercises_start', '"start_weight_kg" >= 0 AND "start_weight_kg" <= 1000')
 @Check('CHK_routine_exercises_rest', '"rest_seconds" BETWEEN 0 AND 900')

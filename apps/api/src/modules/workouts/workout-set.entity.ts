@@ -1,11 +1,22 @@
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Check,
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { numericTransformer } from '../../common/utils/numeric.transformer';
 import { WorkoutExercise } from './workout-exercise.entity';
 
 /** A single set. Only sets marked `completed` count towards history, PRs and stats. */
 @Entity('workout_sets')
 @Index('IDX_workout_sets_number', ['workoutExerciseId', 'setNumber'], { unique: true })
-@Check('CHK_workout_sets_weight', '"weight_kg" IS NULL OR ("weight_kg" >= 0 AND "weight_kg" <= 1000)')
+@Check(
+  'CHK_workout_sets_weight',
+  '"weight_kg" IS NULL OR ("weight_kg" >= 0 AND "weight_kg" <= 1000)',
+)
 @Check('CHK_workout_sets_reps', '"reps" IS NULL OR ("reps" >= 0 AND "reps" <= 100)')
 @Check('CHK_workout_sets_rpe', '"rpe" IS NULL OR ("rpe" >= 1 AND "rpe" <= 10)')
 @Check(
