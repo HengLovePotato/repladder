@@ -3,7 +3,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { APP_CONFIG, AppConfigModule } from './config/config.module';
 import { AppConfig } from './config/configuration';
 import { buildDataSourceOptions } from './database/typeorm.options';
+import { AuthModule } from './modules/auth/auth.module';
 import { HealthController } from './modules/health/health.controller';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
   imports: [
@@ -12,6 +14,8 @@ import { HealthController } from './modules/health/health.controller';
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig) => buildDataSourceOptions(config.databaseUrl),
     }),
+    AuthModule,
+    UsersModule,
   ],
   controllers: [HealthController],
 })
