@@ -164,7 +164,9 @@ export function useStartWorkout() {
 
 /**
  * All in-workout edits return the full workout, so the cache is replaced with the
- * server's version instead of being patched by hand.
+ * server's version instead of being patched by hand. Edits to one workout share a
+ * mutation scope, which makes TanStack Query run them one after another: an older
+ * response can never arrive last and overwrite a newer one when sets are ticked fast.
  */
 export function useWorkoutMutation<TVars>(
   workoutId: string,
@@ -173,6 +175,7 @@ export function useWorkoutMutation<TVars>(
   const qc = useQueryClient();
   return useMutation({
     mutationFn: request,
+    scope: { id: `workout-${workoutId}` },
     onSuccess: (workout) => {
       qc.setQueryData(keys.workout(workoutId), workout);
       if (workout.status === 'IN_PROGRESS') {

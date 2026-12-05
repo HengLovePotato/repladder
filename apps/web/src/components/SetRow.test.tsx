@@ -58,4 +58,27 @@ describe('<SetRow>', () => {
     await userEvent.click(button);
     expect(onChange).toHaveBeenCalledWith({ completed: false });
   });
+
+  it('shows a tick immediately, before the server answers', async () => {
+    const onChange = vi.fn();
+    render(<SetRow set={baseSet} index={0} onChange={onChange} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Complete set 1' }));
+    expect(screen.getByRole('button', { name: 'Undo set 1' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('keeps what the lifter is typing when the server sends an unrelated update', async () => {
+    const { rerender } = render(<SetRow set={baseSet} index={0} onChange={vi.fn()} />);
+    const reps = screen.getByLabelText('Reps for set 1');
+    await userEvent.clear(reps);
+    await userEvent.type(reps, '9');
+    // e.g. a response for another set re-creates this set object with the same values
+    rerender(<SetRow set={{ ...baseSet }} index={0} onChange={vi.fn()} />);
+    expect(reps).toHaveValue('9');
+    // a real change from the server is adopted
+    rerender(<SetRow set={{ ...baseSet, reps: 7 }} index={0} onChange={vi.fn()} />);
+    expect(reps).toHaveValue('7');
+  });
 });

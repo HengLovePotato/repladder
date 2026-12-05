@@ -34,14 +34,20 @@ export function SetRow({
 }) {
   const [weight, setWeight] = useState(set.weightKg === null ? '' : kg(set.weightKg));
   const [reps, setReps] = useState(set.reps === null ? '' : String(set.reps));
-  const [syncedFrom, setSyncedFrom] = useState(set);
+  const [previous, setPrevious] = useState(set);
+  // The tick shows the tapped state immediately; the server's answer confirms it.
+  const [optimistic, setOptimistic] = useState<boolean | null>(null);
 
-  // Adopt server values when the set object changes (e.g. after another edit).
-  if (syncedFrom !== set) {
-    setSyncedFrom(set);
-    setWeight(set.weightKg === null ? '' : kg(set.weightKg));
-    setReps(set.reps === null ? '' : String(set.reps));
+  // Adopt server values when they actually change, so a response for another set
+  // never overwrites what the lifter is typing here.
+  if (previous !== set) {
+    setPrevious(set);
+    if (set.weightKg !== previous.weightKg)
+      setWeight(set.weightKg === null ? '' : kg(set.weightKg));
+    if (set.reps !== previous.reps) setReps(set.reps === null ? '' : String(set.reps));
+    if (optimistic !== null && set.completed === optimistic) setOptimistic(null);
   }
+  const completed = optimistic ?? set.completed;
 
   const weightValue = parse(weight);
   const repsValue = parse(reps);
@@ -61,7 +67,7 @@ export function SetRow({
   return (
     <div
       className={`grid grid-cols-[2rem_1fr_1fr_auto] items-center gap-2 rounded-xl px-2 py-1.5 sm:grid-cols-[2rem_6rem_1fr_1fr_auto] ${
-        set.completed ? 'bg-emerald-50' : ''
+        completed ? 'bg-emerald-50' : ''
       }`}
       data-testid="set-row"
     >
@@ -102,18 +108,19 @@ export function SetRow({
       <div className="flex items-center gap-1">
         <button
           type="button"
-          aria-label={set.completed ? `Undo set ${index + 1}` : `Complete set ${index + 1}`}
-          aria-pressed={set.completed}
-          disabled={disabled || (!set.completed && !canComplete)}
-          onClick={() =>
+          aria-label={completed ? `Undo set ${index + 1}` : `Complete set ${index + 1}`}
+          aria-pressed={completed}
+          disabled={disabled || (!completed && !canComplete)}
+          onClick={() => {
+            setOptimistic(!completed);
             onChange(
-              set.completed
+              completed
                 ? { completed: false }
                 : { weightKg: weightValue, reps: repsValue, completed: true },
-            )
-          }
+            );
+          }}
           className={`flex h-10 w-10 items-center justify-center rounded-xl border transition-colors disabled:opacity-40 ${
-            set.completed
+            completed
               ? 'border-emerald-600 bg-emerald-600 text-white'
               : 'border-stone-300 bg-white text-stone-400 hover:border-emerald-500 hover:text-emerald-600'
           }`}
