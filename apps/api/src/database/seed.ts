@@ -103,19 +103,21 @@ async function seed(): Promise<void> {
     routineIds.push(created.id);
   }
 
-  // 4. Simulate eight weeks of training, oldest first.
+  // 4. Simulate the previous eight weeks plus the current week up to now, oldest first,
+  //    so the demo dashboard always looks current whenever the seed is run.
   const now = Date.now();
   const thisMonday = new Date(now);
   thisMonday.setUTCHours(0, 0, 0, 0);
   thisMonday.setUTCDate(thisMonday.getUTCDate() - ((thisMonday.getUTCDay() + 6) % 7));
 
   let completed = 0;
-  for (let week = WEEKS_OF_HISTORY; week >= 1; week -= 1) {
+  for (let week = WEEKS_OF_HISTORY; week >= 0; week -= 1) {
     for (let d = 0; d < TRAINING_DAYS.length; d += 1) {
       if (SKIPPED.has(`${week}:${d}`)) continue;
       const start = new Date(
         thisMonday.getTime() - week * 7 * DAY + TRAINING_DAYS[d] * DAY + (10 + d) * 3_600_000,
       );
+      if (start.getTime() + 2 * 3_600_000 > now) continue; // not in the future
       const workout = await workouts.start(alex, { routineId: routineIds[d] });
 
       for (const we of workout.exercises) {
