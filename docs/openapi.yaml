@@ -1,0 +1,1549 @@
+openapi: 3.0.0
+paths:
+  /api/health:
+    get:
+      operationId: HealthController_check
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      summary: Liveness and database connectivity check used by Docker and load balancers.
+      tags:
+        - health
+  /api/auth/register:
+    post:
+      operationId: AuthController_register
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterDto"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponseDto"
+      summary: Create an account and receive an access token.
+      tags:
+        - auth
+  /api/auth/login:
+    post:
+      operationId: AuthController_login
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponseDto"
+      summary: Exchange email and password for an access token.
+      tags:
+        - auth
+  /api/me:
+    get:
+      operationId: MeController_me
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfileDto"
+      security:
+        - bearer: []
+      summary: The signed-in user's profile.
+      tags:
+        - me
+    patch:
+      operationId: MeController_update
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfileDto"
+      security:
+        - bearer: []
+      summary: Update display name, weekly goal or time zone.
+      tags:
+        - me
+  /api/exercises:
+    get:
+      operationId: ExercisesController_list
+      parameters:
+        - name: search
+          required: false
+          in: query
+          description: Case-insensitive substring match on the name.
+          schema:
+            maxLength: 80
+            type: string
+        - name: muscleGroup
+          required: false
+          in: query
+          schema:
+            type: string
+            enum:
+              - CHEST
+              - BACK
+              - SHOULDERS
+              - BICEPS
+              - TRICEPS
+              - QUADS
+              - HAMSTRINGS
+              - GLUTES
+              - CALVES
+              - CORE
+              - FULL_BODY
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ExerciseDto"
+      security:
+        - bearer: []
+      summary: Built-in exercises plus the user's custom ones.
+      tags:
+        - exercises
+    post:
+      operationId: ExercisesController_create
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExerciseDto"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExerciseDto"
+      security:
+        - bearer: []
+      tags:
+        - exercises
+  /api/exercises/{id}:
+    get:
+      operationId: ExercisesController_get
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExerciseDto"
+      security:
+        - bearer: []
+      tags:
+        - exercises
+    patch:
+      operationId: ExercisesController_update
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateExerciseDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExerciseDto"
+      security:
+        - bearer: []
+      tags:
+        - exercises
+    delete:
+      operationId: ExercisesController_remove
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "204":
+          description: ""
+      security:
+        - bearer: []
+      summary: Only unused custom exercises can be deleted.
+      tags:
+        - exercises
+  /api/exercises/{id}/progress:
+    get:
+      operationId: ExercisesController_progress
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExerciseProgressDto"
+      security:
+        - bearer: []
+      summary: Session-by-session history and all-time bests for charts.
+      tags:
+        - exercises
+  /api/routines:
+    get:
+      operationId: RoutinesController_list
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RoutineDto"
+      security:
+        - bearer: []
+      tags:
+        - routines
+    post:
+      operationId: RoutinesController_create
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveRoutineDto"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoutineDto"
+      security:
+        - bearer: []
+      tags:
+        - routines
+  /api/routines/{id}:
+    get:
+      operationId: RoutinesController_get
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoutineDto"
+      security:
+        - bearer: []
+      tags:
+        - routines
+    put:
+      operationId: RoutinesController_update
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveRoutineDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoutineDto"
+      security:
+        - bearer: []
+      summary: Replace the routine, including its ordered exercise list.
+      tags:
+        - routines
+    delete:
+      operationId: RoutinesController_remove
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "204":
+          description: ""
+      security:
+        - bearer: []
+      tags:
+        - routines
+  /api/routines/{id}/next:
+    get:
+      operationId: RoutinesController_next
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NextSessionDto"
+      security:
+        - bearer: []
+      summary: Preview of the weights and reps the next session will prescribe.
+      tags:
+        - routines
+  /api/records:
+    get:
+      operationId: RecordsController_recent
+      parameters:
+        - name: limit
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            maximum: 100
+            type: number
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PersonalRecordDto"
+      security:
+        - bearer: []
+      summary: Most recent personal records, newest first.
+      tags:
+        - records
+  /api/workouts:
+    get:
+      operationId: WorkoutsController_list
+      parameters:
+        - name: status
+          required: false
+          in: query
+          description: Filter by status. Without it, discarded workouts are hidden.
+          schema:
+            type: string
+            enum:
+              - IN_PROGRESS
+              - COMPLETED
+              - DISCARDED
+        - name: limit
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            maximum: 100
+            type: number
+        - name: offset
+          required: false
+          in: query
+          schema:
+            minimum: 0
+            type: number
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutListDto"
+      security:
+        - bearer: []
+      summary: Workout history, newest first.
+      tags:
+        - workouts
+    post:
+      operationId: WorkoutsController_start
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartWorkoutDto"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutDto"
+      security:
+        - bearer: []
+      summary: Start a workout from a routine or as an empty freestyle session.
+      tags:
+        - workouts
+  /api/workouts/active:
+    get:
+      operationId: WorkoutsController_active
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActiveWorkoutDto"
+      security:
+        - bearer: []
+      summary: The workout currently in progress, if any.
+      tags:
+        - workouts
+  /api/workouts/{id}:
+    get:
+      operationId: WorkoutsController_get
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutDto"
+      security:
+        - bearer: []
+      tags:
+        - workouts
+    patch:
+      operationId: WorkoutsController_update
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateWorkoutDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutDto"
+      security:
+        - bearer: []
+      tags:
+        - workouts
+    delete:
+      operationId: WorkoutsController_remove
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "204":
+          description: ""
+      security:
+        - bearer: []
+      tags:
+        - workouts
+  /api/workouts/{id}/complete:
+    post:
+      operationId: WorkoutsController_complete
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutDto"
+      security:
+        - bearer: []
+      summary: IN_PROGRESS → COMPLETED. Drops unticked sets and records new personal bests.
+      tags:
+        - workouts
+  /api/workouts/{id}/discard:
+    post:
+      operationId: WorkoutsController_discard
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutDto"
+      security:
+        - bearer: []
+      summary: IN_PROGRESS → DISCARDED.
+      tags:
+        - workouts
+  /api/workouts/{id}/exercises:
+    post:
+      operationId: WorkoutsController_addExercise
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddWorkoutExerciseDto"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutDto"
+      security:
+        - bearer: []
+      tags:
+        - workouts
+  /api/workouts/{id}/exercises/{workoutExerciseId}:
+    delete:
+      operationId: WorkoutsController_removeExercise
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: workoutExerciseId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutDto"
+      security:
+        - bearer: []
+      tags:
+        - workouts
+  /api/workouts/{id}/exercises/{workoutExerciseId}/sets:
+    post:
+      operationId: WorkoutsController_addSet
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: workoutExerciseId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddSetDto"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutDto"
+      security:
+        - bearer: []
+      tags:
+        - workouts
+  /api/workouts/{id}/sets/{setId}:
+    patch:
+      operationId: WorkoutsController_updateSet
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: setId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSetDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutDto"
+      security:
+        - bearer: []
+      summary: Edit weight, reps or RPE, or tick a set off as completed.
+      tags:
+        - workouts
+    delete:
+      operationId: WorkoutsController_removeSet
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: setId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutDto"
+      security:
+        - bearer: []
+      tags:
+        - workouts
+  /api/stats/summary:
+    get:
+      operationId: StatsController_summary
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsSummaryDto"
+      security:
+        - bearer: []
+      summary: Weekly goal progress, streak and headline totals for the dashboard.
+      tags:
+        - stats
+  /api/stats/weekly-volume:
+    get:
+      operationId: StatsController_weeklyVolume
+      parameters:
+        - name: weeks
+          required: false
+          in: query
+          description: Number of weeks to return, including the current one (default 8).
+          schema:
+            minimum: 1
+            maximum: 26
+            type: number
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WeeklyVolumeDto"
+      security:
+        - bearer: []
+      tags:
+        - stats
+info:
+  title: RepLadder API
+  description: "Strength-training log: routines, workouts and sets, double-progression suggestions, personal records and weekly stats."
+  version: 0.1.0
+  contact: {}
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+tags: []
+servers: []
+components:
+  securitySchemes:
+    bearer:
+      scheme: bearer
+      bearerFormat: JWT
+      type: http
+  schemas:
+    RegisterDto:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 254
+          format: email
+        password:
+          type: string
+          description: At least 8 characters.
+          minLength: 8
+          maxLength: 72
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 60
+      required:
+        - email
+        - password
+        - displayName
+    UserProfileDto:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        displayName:
+          type: string
+        weeklyGoal:
+          type: number
+        timezone:
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+      required:
+        - id
+        - email
+        - displayName
+        - weeklyGoal
+        - timezone
+        - createdAt
+    AuthResponseDto:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: "JWT to send as `Authorization: Bearer <token>`."
+        user:
+          $ref: "#/components/schemas/UserProfileDto"
+      required:
+        - accessToken
+        - user
+    LoginDto:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 254
+          format: email
+        password:
+          type: string
+          minLength: 1
+          maxLength: 72
+      required:
+        - email
+        - password
+    UpdateProfileDto:
+      type: object
+      properties:
+        displayName:
+          type: string
+          description: Name shown in the app header.
+          minLength: 1
+          maxLength: 60
+        weeklyGoal:
+          type: number
+          description: Completed workouts per week needed to keep the streak alive.
+          minimum: 1
+          maximum: 14
+        timezone:
+          type: string
+          description: IANA time zone, e.g. "Asia/Kuala_Lumpur".
+    ExerciseDto:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        muscleGroup:
+          enum:
+            - CHEST
+            - BACK
+            - SHOULDERS
+            - BICEPS
+            - TRICEPS
+            - QUADS
+            - HAMSTRINGS
+            - GLUTES
+            - CALVES
+            - CORE
+            - FULL_BODY
+          type: string
+        equipment:
+          enum:
+            - BARBELL
+            - DUMBBELL
+            - MACHINE
+            - CABLE
+            - BODYWEIGHT
+            - KETTLEBELL
+            - OTHER
+          type: string
+        custom:
+          type: boolean
+          description: True for exercises the current user created.
+      required:
+        - id
+        - name
+        - muscleGroup
+        - equipment
+        - custom
+    ExerciseBestsDto:
+      type: object
+      properties:
+        maxWeightKg:
+          type: number
+          nullable: true
+        bestE1rmKg:
+          type: number
+          nullable: true
+        bestSessionVolumeKg:
+          type: number
+          nullable: true
+      required:
+        - maxWeightKg
+        - bestE1rmKg
+        - bestSessionVolumeKg
+    ProgressSessionDto:
+      type: object
+      properties:
+        workoutId:
+          type: string
+        date:
+          format: date-time
+          type: string
+        topWeightKg:
+          type: number
+        topReps:
+          type: number
+        bestE1rmKg:
+          type: number
+        volumeKg:
+          type: number
+        sets:
+          type: number
+      required:
+        - workoutId
+        - date
+        - topWeightKg
+        - topReps
+        - bestE1rmKg
+        - volumeKg
+        - sets
+    ExerciseProgressDto:
+      type: object
+      properties:
+        exercise:
+          $ref: "#/components/schemas/ExerciseDto"
+        bests:
+          $ref: "#/components/schemas/ExerciseBestsDto"
+        sessions:
+          description: Oldest first, at most the 50 most recent sessions.
+          type: array
+          items:
+            $ref: "#/components/schemas/ProgressSessionDto"
+      required:
+        - exercise
+        - bests
+        - sessions
+    CreateExerciseDto:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 80
+        muscleGroup:
+          type: string
+          enum:
+            - CHEST
+            - BACK
+            - SHOULDERS
+            - BICEPS
+            - TRICEPS
+            - QUADS
+            - HAMSTRINGS
+            - GLUTES
+            - CALVES
+            - CORE
+            - FULL_BODY
+        equipment:
+          type: string
+          enum:
+            - BARBELL
+            - DUMBBELL
+            - MACHINE
+            - CABLE
+            - BODYWEIGHT
+            - KETTLEBELL
+            - OTHER
+      required:
+        - name
+        - muscleGroup
+        - equipment
+    UpdateExerciseDto:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 80
+        muscleGroup:
+          type: string
+          enum:
+            - CHEST
+            - BACK
+            - SHOULDERS
+            - BICEPS
+            - TRICEPS
+            - QUADS
+            - HAMSTRINGS
+            - GLUTES
+            - CALVES
+            - CORE
+            - FULL_BODY
+        equipment:
+          type: string
+          enum:
+            - BARBELL
+            - DUMBBELL
+            - MACHINE
+            - CABLE
+            - BODYWEIGHT
+            - KETTLEBELL
+            - OTHER
+    RoutineExerciseDto:
+      type: object
+      properties:
+        id:
+          type: string
+        position:
+          type: number
+        exercise:
+          $ref: "#/components/schemas/ExerciseDto"
+        targetSets:
+          type: number
+        repMin:
+          type: number
+        repMax:
+          type: number
+        incrementKg:
+          type: number
+        startWeightKg:
+          type: number
+        restSeconds:
+          type: number
+      required:
+        - id
+        - position
+        - exercise
+        - targetSets
+        - repMin
+        - repMax
+        - incrementKg
+        - startWeightKg
+        - restSeconds
+    RoutineDto:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        notes:
+          type: string
+          nullable: true
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoutineExerciseDto"
+        lastPerformedAt:
+          format: date-time
+          type: string
+          nullable: true
+        createdAt:
+          format: date-time
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+      required:
+        - id
+        - name
+        - notes
+        - exercises
+        - lastPerformedAt
+        - createdAt
+        - updatedAt
+    SuggestionDto:
+      type: object
+      properties:
+        weightKg:
+          type: number
+        reps:
+          type: number
+        reason:
+          type: string
+          enum:
+            - FIRST_SESSION
+            - INCREASE
+            - ADD_REPS
+            - HOLD
+            - DELOAD
+        note:
+          type: string
+      required:
+        - weightKg
+        - reps
+        - reason
+        - note
+    NextSessionExerciseDto:
+      type: object
+      properties:
+        routineExerciseId:
+          type: string
+        exercise:
+          $ref: "#/components/schemas/ExerciseDto"
+        targetSets:
+          type: number
+        repMin:
+          type: number
+        repMax:
+          type: number
+        restSeconds:
+          type: number
+        suggestion:
+          $ref: "#/components/schemas/SuggestionDto"
+      required:
+        - routineExerciseId
+        - exercise
+        - targetSets
+        - repMin
+        - repMax
+        - restSeconds
+        - suggestion
+    NextSessionDto:
+      type: object
+      properties:
+        routineId:
+          type: string
+        routineName:
+          type: string
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/NextSessionExerciseDto"
+      required:
+        - routineId
+        - routineName
+        - exercises
+    RoutineExerciseInputDto:
+      type: object
+      properties:
+        exerciseId:
+          type: string
+          format: uuid
+        targetSets:
+          type: number
+          minimum: 1
+          maximum: 10
+        repMin:
+          type: number
+          minimum: 1
+          maximum: 50
+        repMax:
+          type: number
+          minimum: 1
+          maximum: 50
+        incrementKg:
+          type: number
+          description: Weight added when every set reaches repMax, in kg.
+          minimum: 0.25
+          maximum: 50
+        startWeightKg:
+          type: number
+          description: Weight for the very first session, in kg.
+          minimum: 0
+          maximum: 1000
+        restSeconds:
+          type: number
+          minimum: 0
+          maximum: 900
+      required:
+        - exerciseId
+        - targetSets
+        - repMin
+        - repMax
+        - incrementKg
+        - startWeightKg
+    SaveRoutineDto:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        notes:
+          type: string
+          maxLength: 1000
+        exercises:
+          description: Ordered list; position follows array order.
+          minItems: 1
+          maxItems: 15
+          type: array
+          items:
+            $ref: "#/components/schemas/RoutineExerciseInputDto"
+      required:
+        - name
+        - exercises
+    RecordExerciseRefDto:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+      required:
+        - id
+        - name
+    PersonalRecordDto:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum:
+            - MAX_WEIGHT
+            - EST_1RM
+            - SESSION_VOLUME
+        value:
+          type: number
+        previousValue:
+          type: number
+        weightKg:
+          type: number
+          nullable: true
+        reps:
+          type: number
+          nullable: true
+        achievedAt:
+          format: date-time
+          type: string
+        workoutId:
+          type: string
+        exercise:
+          $ref: "#/components/schemas/RecordExerciseRefDto"
+      required:
+        - id
+        - type
+        - value
+        - previousValue
+        - weightKg
+        - reps
+        - achievedAt
+        - workoutId
+        - exercise
+    WorkoutSummaryDto:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+          enum:
+            - IN_PROGRESS
+            - COMPLETED
+            - DISCARDED
+        routineId:
+          type: string
+          nullable: true
+        startedAt:
+          format: date-time
+          type: string
+        finishedAt:
+          format: date-time
+          type: string
+          nullable: true
+        exerciseCount:
+          type: number
+        completedSets:
+          type: number
+        volumeKg:
+          type: number
+        recordCount:
+          type: number
+      required:
+        - id
+        - name
+        - status
+        - routineId
+        - startedAt
+        - finishedAt
+        - exerciseCount
+        - completedSets
+        - volumeKg
+        - recordCount
+    WorkoutListDto:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkoutSummaryDto"
+        total:
+          type: number
+      required:
+        - items
+        - total
+    WorkoutSetDto:
+      type: object
+      properties:
+        id:
+          type: string
+        setNumber:
+          type: number
+        targetReps:
+          type: number
+          nullable: true
+        targetWeightKg:
+          type: number
+          nullable: true
+        weightKg:
+          type: number
+          nullable: true
+        reps:
+          type: number
+          nullable: true
+        rpe:
+          type: number
+          nullable: true
+        completed:
+          type: boolean
+        completedAt:
+          format: date-time
+          type: string
+          nullable: true
+      required:
+        - id
+        - setNumber
+        - targetReps
+        - targetWeightKg
+        - weightKg
+        - reps
+        - rpe
+        - completed
+        - completedAt
+    WorkoutExerciseDto:
+      type: object
+      properties:
+        id:
+          type: string
+        position:
+          type: number
+        exercise:
+          $ref: "#/components/schemas/ExerciseDto"
+        repMin:
+          type: number
+          nullable: true
+        repMax:
+          type: number
+          nullable: true
+        restSeconds:
+          type: number
+        suggestionReason:
+          type: string
+          nullable: true
+          enum:
+            - FIRST_SESSION
+            - INCREASE
+            - ADD_REPS
+            - HOLD
+            - DELOAD
+        suggestionNote:
+          type: string
+          nullable: true
+        sets:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkoutSetDto"
+      required:
+        - id
+        - position
+        - exercise
+        - repMin
+        - repMax
+        - restSeconds
+        - suggestionReason
+        - suggestionNote
+        - sets
+    WorkoutTotalsDto:
+      type: object
+      properties:
+        completedSets:
+          type: number
+        volumeKg:
+          type: number
+      required:
+        - completedSets
+        - volumeKg
+    WorkoutDto:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        status:
+          enum:
+            - IN_PROGRESS
+            - COMPLETED
+            - DISCARDED
+          type: string
+        routineId:
+          type: string
+          nullable: true
+        startedAt:
+          format: date-time
+          type: string
+        finishedAt:
+          format: date-time
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkoutExerciseDto"
+        totals:
+          $ref: "#/components/schemas/WorkoutTotalsDto"
+        records:
+          description: Personal records set in this workout (filled once completed).
+          type: array
+          items:
+            $ref: "#/components/schemas/PersonalRecordDto"
+      required:
+        - id
+        - name
+        - status
+        - routineId
+        - startedAt
+        - finishedAt
+        - notes
+        - exercises
+        - totals
+        - records
+    ActiveWorkoutDto:
+      type: object
+      properties:
+        workout:
+          nullable: true
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/WorkoutDto"
+      required:
+        - workout
+    StartWorkoutDto:
+      type: object
+      properties:
+        routineId:
+          type: string
+          description: Start from a routine; sets are pre-filled with progression suggestions.
+          format: uuid
+        name:
+          type: string
+          description: Name for an empty (freestyle) workout. Defaults to the routine name.
+          minLength: 1
+          maxLength: 80
+    UpdateWorkoutDto:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        notes:
+          type: string
+          maxLength: 2000
+    AddWorkoutExerciseDto:
+      type: object
+      properties:
+        exerciseId:
+          type: string
+          format: uuid
+        sets:
+          type: number
+          description: Number of empty sets to add (default 3).
+          minimum: 1
+          maximum: 10
+      required:
+        - exerciseId
+    AddSetDto:
+      type: object
+      properties:
+        weightKg:
+          type: number
+          minimum: 0
+          maximum: 1000
+        reps:
+          type: number
+          minimum: 0
+          maximum: 100
+    UpdateSetDto:
+      type: object
+      properties:
+        weightKg:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 1000
+        reps:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 100
+        rpe:
+          type: number
+          nullable: true
+          description: Rate of perceived exertion, 1–10 in half steps.
+          minimum: 1
+          maximum: 10
+        completed:
+          type: boolean
+    StatsSummaryDto:
+      type: object
+      properties:
+        weeklyGoal:
+          type: number
+        thisWeek:
+          type: number
+          description: Completed workouts in the current week (user's time zone, Monday start).
+        streakWeeks:
+          type: number
+        currentWeekMet:
+          type: boolean
+        totalWorkouts:
+          type: number
+        volumeLast7DaysKg:
+          type: number
+        lastWorkoutAt:
+          format: date-time
+          type: string
+          nullable: true
+      required:
+        - weeklyGoal
+        - thisWeek
+        - streakWeeks
+        - currentWeekMet
+        - totalWorkouts
+        - volumeLast7DaysKg
+        - lastWorkoutAt
+    WeeklyVolumeDto:
+      type: object
+      properties:
+        weekStart:
+          type: string
+          description: Monday of the week, YYYY-MM-DD.
+        workouts:
+          type: number
+        volumeKg:
+          type: number
+        byMuscle:
+          type: object
+          additionalProperties:
+            type: number
+          description: Volume per muscle group (kg), only groups that were trained.
+      required:
+        - weekStart
+        - workouts
+        - volumeKg
+        - byMuscle

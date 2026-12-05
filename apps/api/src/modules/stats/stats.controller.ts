@@ -1,10 +1,11 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuthUser, CurrentUser } from '../../common/decorators/current-user.decorator';
 import { StatsSummaryDto, WeeklyVolumeDto, WeeklyVolumeQueryDto } from './dto/stats.dto';
 import { StatsService } from './stats.service';
 
 @ApiTags('stats')
+@ApiBearerAuth()
 @Controller('stats')
 export class StatsController {
   constructor(private readonly stats: StatsService) {}

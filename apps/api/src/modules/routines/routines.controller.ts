@@ -10,12 +10,13 @@ import {
   Post,
   Put,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuthUser, CurrentUser } from '../../common/decorators/current-user.decorator';
 import { NextSessionDto, RoutineDto, SaveRoutineDto } from './dto/routine.dto';
 import { RoutinesService } from './routines.service';
 
 @ApiTags('routines')
+@ApiBearerAuth()
 @Controller('routines')
 export class RoutinesController {
   constructor(private readonly routines: RoutinesService) {}

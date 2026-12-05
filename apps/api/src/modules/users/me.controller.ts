@@ -1,10 +1,11 @@
 import { Body, Controller, Get, Patch } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuthUser, CurrentUser } from '../../common/decorators/current-user.decorator';
 import { UpdateProfileDto, UserProfileDto } from './dto/user.dto';
 import { UsersService } from './users.service';
 
 @ApiTags('me')
+@ApiBearerAuth()
 @Controller('me')
 export class MeController {
   constructor(private readonly users: UsersService) {}

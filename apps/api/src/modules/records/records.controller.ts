@@ -1,10 +1,11 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuthUser, CurrentUser } from '../../common/decorators/current-user.decorator';
 import { PersonalRecordDto, RecordQueryDto } from './dto/record.dto';
 import { RecordsService } from './records.service';
 
 @ApiTags('records')
+@ApiBearerAuth()
 @Controller('records')
 export class RecordsController {
   constructor(private readonly records: RecordsService) {}

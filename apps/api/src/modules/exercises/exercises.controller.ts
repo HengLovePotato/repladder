@@ -11,7 +11,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuthUser, CurrentUser } from '../../common/decorators/current-user.decorator';
 import {
   CreateExerciseDto,
@@ -23,6 +23,7 @@ import {
 import { ExercisesService } from './exercises.service';
 
 @ApiTags('exercises')
+@ApiBearerAuth()
 @Controller('exercises')
 export class ExercisesController {
   constructor(private readonly exercises: ExercisesService) {}
