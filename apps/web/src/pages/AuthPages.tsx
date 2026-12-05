@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { useAuth } from '../auth/useAuth';
 import { ErrorBox, Logo } from '../components/ui';
 
@@ -28,8 +28,6 @@ function AuthShell({
 
 export function LoginPage() {
   const { login } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<unknown>(null);
@@ -42,12 +40,10 @@ export function LoginPage() {
     if (!password) return setError(new Error('Enter your password'));
     setBusy(true);
     try {
+      // On success the GuestRoute wrapper redirects to the app.
       await login(email.trim(), password);
-      const from = (location.state as { from?: string } | null)?.from;
-      navigate(from && from !== '/login' ? from : '/', { replace: true });
     } catch (err) {
       setError(err);
-    } finally {
       setBusy(false);
     }
   };
@@ -101,7 +97,6 @@ export function LoginPage() {
 
 export function RegisterPage() {
   const { register } = useAuth();
-  const navigate = useNavigate();
   const [form, setForm] = useState({ displayName: '', email: '', password: '' });
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
@@ -116,10 +111,8 @@ export function RegisterPage() {
     setBusy(true);
     try {
       await register(form.email.trim(), form.password, form.displayName.trim());
-      navigate('/routines/new', { replace: true });
     } catch (err) {
       setError(err);
-    } finally {
       setBusy(false);
     }
   };

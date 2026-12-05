@@ -5,14 +5,18 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { vi } from 'vitest';
 import { AuthProvider } from '../auth/AuthContext';
 
+interface RenderOptions {
+  route?: string;
+  path?: string;
+  /** Nested routes rendered through the element's <Outlet>; '' renders at `path`. */
+  children?: Array<[string, ReactElement]>;
+  extraRoutes?: Array<[string, ReactElement]>;
+}
+
 /** Renders UI inside the same providers the app uses, with a fresh query cache. */
 export function renderWithProviders(
   ui: ReactElement,
-  {
-    route = '/',
-    path = '*',
-    extraRoutes = [],
-  }: { route?: string; path?: string; extraRoutes?: Array<[string, ReactElement]> } = {},
+  { route = '/', path = '*', children = [], extraRoutes = [] }: RenderOptions = {},
 ) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -22,7 +26,15 @@ export function renderWithProviders(
       <MemoryRouter initialEntries={[route]}>
         <AuthProvider>
           <Routes>
-            <Route path={path} element={ui} />
+            {children.length ? (
+              <Route element={ui}>
+                {children.map(([p, el]) => (
+                  <Route key={p || 'self'} path={p || path} element={el} />
+                ))}
+              </Route>
+            ) : (
+              <Route path={path} element={ui} />
+            )}
             {extraRoutes.map(([p, el]) => (
               <Route key={p} path={p} element={el} />
             ))}

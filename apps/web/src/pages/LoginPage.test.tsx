@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { mockFetch, renderWithProviders } from '../test/utils';
+import { GuestRoute } from '../auth/ProtectedRoute';
 import { LoginPage } from './AuthPages';
 
 const user = {
@@ -35,9 +36,10 @@ describe('<LoginPage>', () => {
     mockFetch((url) =>
       url.endsWith('/auth/login') ? { body: { accessToken: 'jwt-123', user } } : { body: user },
     );
-    renderWithProviders(<LoginPage />, {
+    renderWithProviders(<GuestRoute />, {
       route: '/login',
       path: '/login',
+      children: [['', <LoginPage key="login" />]],
       extraRoutes: [['/', <p key="home">Home screen</p>]],
     });
     await userEvent.type(screen.getByLabelText('Email'), 'alex@repladder.dev');
