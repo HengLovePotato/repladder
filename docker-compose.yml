@@ -1,0 +1,54 @@
+# One-command local stack: PostgreSQL + API + web.
+#   docker compose up --build
+# Then open http://localhost:8080 and sign in with alex@repladder.dev / repladder-demo.
+name: repladder
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: repladder
+      POSTGRES_PASSWORD: repladder
+      POSTGRES_DB: repladder
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U repladder -d repladder']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    ports:
+      - '5432:5432'
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://repladder:repladder@db:5432/repladder
+      # Development-only secret. Set a real one (openssl rand -hex 32) anywhere else.
+      JWT_SECRET: ${JWT_SECRET:-compose-dev-secret-change-me-0123456789abcdef}
+      JWT_EXPIRES_IN: 12h
+      CORS_ORIGINS: http://localhost:8080
+      AUTH_RATE_LIMIT: 20
+      SEED_DEMO: ${SEED_DEMO:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '3000:3000'
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - '8080:80'
+
+volumes:
+  db-data:
