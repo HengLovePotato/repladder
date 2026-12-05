@@ -1,0 +1,49 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { vi } from 'vitest';
+import { AuthProvider } from '../auth/AuthContext';
+
+/** Renders UI inside the same providers the app uses, with a fresh query cache. */
+export function renderWithProviders(
+  ui: ReactElement,
+  {
+    route = '/',
+    path = '*',
+    extraRoutes = [],
+  }: { route?: string; path?: string; extraRoutes?: Array<[string, ReactElement]> } = {},
+) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[route]}>
+        <AuthProvider>
+          <Routes>
+            <Route path={path} element={ui} />
+            {extraRoutes.map(([p, el]) => (
+              <Route key={p} path={p} element={el} />
+            ))}
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+/** Stubs global fetch with a handler that returns JSON responses. */
+export function mockFetch(
+  handler: (url: string, init: RequestInit) => { status?: number; body?: unknown },
+) {
+  const fn = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
+    const { status = 200, body } = handler(String(input), init);
+    return new Response(status === 204 ? null : JSON.stringify(body ?? {}), {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+  vi.stubGlobal('fetch', fn);
+  return fn;
+}
