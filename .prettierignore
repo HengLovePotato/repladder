@@ -4,5 +4,5 @@ coverage
 package-lock.json
 docs/diagrams/*.svg
 docs/openapi.yaml
-apps/api/prisma/migrations
+apps/api/src/database/migrations
 CHANGELOG.md
