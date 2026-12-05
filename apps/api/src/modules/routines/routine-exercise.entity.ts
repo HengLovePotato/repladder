@@ -39,7 +39,7 @@ export class RoutineExercise {
   @Column({ name: 'exercise_id', type: 'uuid' })
   exerciseId: string;
 
-  @ManyToOne(() => Exercise, { onDelete: 'RESTRICT' })
+  @ManyToOne(() => Exercise, { onDelete: 'NO ACTION', deferrable: 'INITIALLY DEFERRED' })
   @JoinColumn({ name: 'exercise_id' })
   exercise?: Exercise;
 
