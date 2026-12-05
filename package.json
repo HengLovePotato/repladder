@@ -21,9 +21,12 @@
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm run test --workspaces",
-    "build": "npm run build --workspaces"
+    "build": "npm run build --workspaces",
+    "smoke": "node scripts/browser-smoke.mjs",
+    "preview:web": "npm run preview -w apps/web"
   },
   "devDependencies": {
+    "playwright": "~1.63.0",
     "prettier": "^3.10.2"
   }
 }
