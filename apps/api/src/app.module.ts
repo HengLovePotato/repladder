@@ -6,6 +6,8 @@ import { buildDataSourceOptions } from './database/typeorm.options';
 import { AuthModule } from './modules/auth/auth.module';
 import { ExercisesModule } from './modules/exercises/exercises.module';
 import { RoutinesModule } from './modules/routines/routines.module';
+import { RecordsModule } from './modules/records/records.module';
+import { WorkoutsModule } from './modules/workouts/workouts.module';
 import { HealthController } from './modules/health/health.controller';
 import { UsersModule } from './modules/users/users.module';
 
@@ -20,6 +22,8 @@ import { UsersModule } from './modules/users/users.module';
     UsersModule,
     ExercisesModule,
     RoutinesModule,
+    RecordsModule,
+    WorkoutsModule,
   ],
   controllers: [HealthController],
 })
