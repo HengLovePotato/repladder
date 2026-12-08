@@ -26,7 +26,7 @@
     "preview:web": "npm run preview -w apps/web"
   },
   "devDependencies": {
-    "playwright": "~1.63.0",
+    "playwright": "~1.65.2",
     "prettier": "^3.10.2"
   }
 }
